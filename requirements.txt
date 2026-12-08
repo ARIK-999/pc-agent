@@ -6,6 +6,5 @@ python-dotenv
 sounddevice
 soundfile
 edge-tts
-playsound
 openwakeword
 numpy

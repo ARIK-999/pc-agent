@@ -7,6 +7,7 @@ Kivabe kaj kore:
 """
 
 import asyncio
+import ctypes
 import io
 import os
 import tempfile
@@ -14,10 +15,17 @@ import tempfile
 import sounddevice as sd
 import soundfile as sf
 import edge_tts
-from playsound import playsound
 from google.genai import types
 
 SAMPLE_RATE = 16000
+
+
+def _play_mp3(path):
+    """Windows-e MP3 bajao (stdlib MCI — kono extra package lage na)."""
+    mci = ctypes.windll.winmm.mciSendStringW
+    mci('open "%s" type mpegvideo alias pcagentmp3' % path, None, 0, None)
+    mci("play pcagentmp3 wait", None, 0, None)
+    mci("close pcagentmp3", None, 0, None)
 
 
 def record(seconds=10):
@@ -49,7 +57,7 @@ async def _speak_async(text, voice="bn-BD-TanvirNeural"):
     tmp.close()
     try:
         await edge_tts.Communicate(text, voice).save(tmp.name)
-        playsound(tmp.name)
+        _play_mp3(tmp.name)
     finally:
         try:
             os.unlink(tmp.name)
