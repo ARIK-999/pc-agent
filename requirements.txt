@@ -1,0 +1,11 @@
+google-genai
+pyautogui
+mss
+pillow
+python-dotenv
+sounddevice
+soundfile
+edge-tts
+playsound
+openwakeword
+numpy
