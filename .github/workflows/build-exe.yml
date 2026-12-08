@@ -1,0 +1,26 @@
+name: Build Windows EXE
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install -r requirements.txt pyinstaller pyinstaller-hooks-contrib
+      - name: Build pc-agent exe
+        run: pyinstaller --onefile --clean --name pc-agent --hidden-import tools --hidden-import voice --collect-all google.genai --collect-all pydantic agent.py
+      - name: Build pc-jarvis exe
+        run: pyinstaller --onefile --clean --name pc-jarvis --hidden-import tools --collect-all google.genai --collect-all pydantic --collect-all openwakeword jarvis.py
+      - name: Upload exe files
+        uses: actions/upload-artifact@v4
+        with:
+          name: pc-agent-exe
+          path: |
+            dist/pc-agent.exe
+            dist/pc-jarvis.exe
